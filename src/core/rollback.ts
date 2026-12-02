@@ -30,15 +30,17 @@ function run(cmd: string, args: string[], cwd: string): Promise<{ stdout: string
   });
 }
 
-export function buildRollbackCommands(files: string[], branch: string | null): { revert: string | null; checkout: string | null; commands: string[] } {
-  if (!files.length) return { revert: null, checkout: null, commands: [] };
+export function buildRollbackCommands(files: string[], branch: string | null, untrackedFiles: string[] = []): { revert: string | null; checkout: string | null; commands: string[] } {
   const q = (f: string) => `'${f.replace(/'/g, `'\\''`)}'`;
-  const checkout = `git checkout -- ${files.map(q).join(' ')}`;
+  const checkout = files.length ? `git checkout -- ${files.map(q).join(' ')}` : null;
   // git revert works on commits; for uncommitted changes suggest checkout.
-  const revert = branch ? `git revert --no-edit HEAD` : null;
+  const revert = files.length && branch ? `git revert --no-edit HEAD` : null;
   const commands: string[] = [];
   if (checkout) commands.push(checkout);
   if (revert) commands.push(revert);
+  if (untrackedFiles.length) {
+    commands.push(`git clean -fd -- ${untrackedFiles.map(q).join(' ')}`);
+  }
   return { revert, checkout, commands };
 }
 
@@ -71,7 +73,7 @@ export async function buildRollback(opts: RollbackOptions = {}): Promise<Rollbac
     // merge untracked into changedFiles for checkout purposes? keep separate; checkout only tracked
   }
 
-  const { revert, checkout, commands } = buildRollbackCommands(changedFiles, branch);
+  const { revert, checkout, commands } = buildRollbackCommands(changedFiles, branch, untrackedFiles);
   const summary = !isRepo
     ? 'Not a git repository — no rollback commands available.'
     : changedFiles.length === 0 && untrackedFiles.length === 0

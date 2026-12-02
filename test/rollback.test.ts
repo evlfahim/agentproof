@@ -53,3 +53,29 @@ describe('buildRollback', () => {
     expect(plan.revertCommand).toContain('git revert');
   });
 });
+
+describe('untracked-only rollback', () => {
+  let dir: string;
+  beforeEach(async () => { dir = await mkdtemp(path.join(tmpdir(), 'ap-rb2-')); });
+  afterEach(async () => { await rm(dir, { recursive: true, force: true }); });
+
+  it('generates git clean command when only untracked files exist', async () => {
+    await exec('git', ['init', '-q'], { cwd: dir });
+    await exec('git', ['config', 'user.email', 't@t'], { cwd: dir });
+    await exec('git', ['config', 'user.name', 't'], { cwd: dir });
+    await writeFile(path.join(dir, 'tracked.txt'), 'x\n');
+    await exec('git', ['add', '.'], { cwd: dir });
+    await exec('git', ['commit', '-q', '-m', 'init'], { cwd: dir });
+    await writeFile(path.join(dir, 'new.txt'), 'new\n');
+    const plan = await buildRollback({ cwd: dir });
+    expect(plan.changedFiles).toEqual([]);
+    expect(plan.untrackedFiles).toContain('new.txt');
+    expect(plan.commands.some((c) => c.startsWith('git clean'))).toBe(true);
+    expect(plan.checkoutCommand).toBeNull();
+  });
+
+  it('buildRollbackCommands emits git clean for untracked files', () => {
+    const r = buildRollbackCommands([], 'main', ['new.txt']);
+    expect(r.commands).toEqual(["git clean -fd -- 'new.txt'"]);
+  });
+});
