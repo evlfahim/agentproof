@@ -92,12 +92,40 @@ async function main() {
     process.exit(r.ok ? 0 : 1);
   } else if (cmd === 'serve') {
     const rest = args.slice(1);
-    let port = 0;
-    for (let i = 0; i < rest.length; i++) {
-      if (rest[i] === '--port') port = Number(rest[++i]) || 0;
-      else if (rest[i].startsWith('--port=')) port = Number(rest[i].slice('--port='.length)) || 0;
+    if (rest.includes('--help') || rest.includes('-h')) {
+      console.log('Usage: agentproof serve [--port <port>]');
+      console.log('');
+      console.log('Serve the one-page proof locally on localhost.');
+      console.log('');
+      console.log('Options:');
+      console.log('  --port <port>   Port to bind (default 4173; 0 = ephemeral)');
+      console.log('  -h, --help      Show this help');
+      return;
     }
-    const handle = await startServer({ port: port || undefined });
+    let port: number | undefined;
+    for (let i = 0; i < rest.length; i++) {
+      if (rest[i] === '--port') {
+        const v = Number(rest[++i]);
+        if (!Number.isInteger(v) || v < 0 || v > 65535) { console.error('agentproof: invalid --port value'); process.exit(1); }
+        port = v;
+      } else if (rest[i].startsWith('--port=')) {
+        const v = Number(rest[i].slice('--port='.length));
+        if (!Number.isInteger(v) || v < 0 || v > 65535) { console.error('agentproof: invalid --port value'); process.exit(1); }
+        port = v;
+      }
+    }
+    let handle;
+    try {
+      handle = await startServer({ port });
+    } catch (err) {
+      const e = err as NodeJS.ErrnoException;
+      if (e && e.code === 'EADDRINUSE') {
+        console.error(`agentproof: port ${port ?? 4173} is already in use.`);
+        console.error('Try another port, e.g.: agentproof serve --port 0 (ephemeral) or --port 8080');
+        process.exit(1);
+      }
+      throw err;
+    }
     console.log(`AgentProof serving on ${handle.url}`);
     console.log(`  html: ${handle.url}`);
     console.log(`  md:   ${handle.url}report.md`);
