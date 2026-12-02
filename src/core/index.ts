@@ -1,6 +1,7 @@
 export const CORE_VERSION = '0.1.0';
 
 import type { RunEntry } from './record.js';
+import type { CostEstimate } from './cost.js';
 
 export interface ProofManifest {
   version: number;
@@ -8,6 +9,7 @@ export interface ProofManifest {
   agent?: string;
   createdAt?: string;
   entries: RunEntry[];
+  cost?: CostEstimate;
 }
 
 export function createEmptyManifest(): ProofManifest {
@@ -17,3 +19,4 @@ export function createEmptyManifest(): ProofManifest {
 export * from './init.js';
 export * from './record.js';
 export * from './verify.js';
+export * from './cost.js';

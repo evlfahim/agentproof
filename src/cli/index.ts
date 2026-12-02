@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { CORE_VERSION, initProject, recordRun, verifyRun } from '../core/index.js';
+import { CORE_VERSION, initProject, recordRun, verifyRun, estimateCosts } from '../core/index.js';
 
 const args = process.argv.slice(2);
 const cmd = args[0];
@@ -10,7 +10,7 @@ async function main() {
   } else if (cmd === '--help' || cmd === '-h' || !cmd) {
     console.log('agentproof — local-first agent proof CLI');
     console.log('Usage: agentproof <command> [options]');
-    console.log('Commands: init, record, verify, check, report, serve');
+    console.log('Commands: init, record, verify, cost, check, report, serve');
   } else if (cmd === 'init') {
     const res = await initProject();
     if (res.alreadyExisted) {
@@ -61,6 +61,19 @@ async function main() {
     console.log(`  files:    ${v.changedFiles.length} changed`);
     console.log(`  components: ${v.components.join(', ') || '(none)'}`);
     process.exit(v.status === 'pass' ? 0 : 1);
+  } else if (cmd === 'cost') {
+    const rest = args.slice(1);
+    let sessionLog = '', model = '';
+    for (let i = 0; i < rest.length; i++) {
+      if (rest[i] === '--session-log') sessionLog = rest[++i] ?? '';
+      else if (rest[i] === '--model') model = rest[++i] ?? '';
+    }
+    const est = await estimateCosts({ sessionLog: sessionLog || undefined, model: model || undefined });
+    console.log(`Cost estimate ${est.id}`);
+    console.log(`  source:   ${est.source}`);
+    console.log(`  model:    ${est.model}`);
+    console.log(`  tokens:   ${est.inputTokens} in / ${est.outputTokens} out (${est.totalTokens} total)`);
+    console.log(`  cost:     $${est.totalCostUsd.toFixed(6)} (in $${est.inputCostUsd.toFixed(6)} + out $${est.outputCostUsd.toFixed(6)})`);
   } else {
     console.error(`Unknown command: ${cmd}`);
     process.exit(1);
