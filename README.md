@@ -74,6 +74,8 @@ The core logic is UI-free (`src/core/`), so the same engine powers the CLI, the 
 
 See `src/core/index.ts` for the exported API (`initProject`, `recordRun`, `verifyRun`, `estimateCosts`, `buildRollback`, `checkIntegrity`, `writeReport`, `startServer`).
 
+A skeleton extension lives in `vscode-extension/` (package.json, `src/extension.ts`, `media/agentproof.svg`). It registers an `agentproof.proof` webview view in the Activity Bar, renders the one-page proof via the core's `buildProof` + `renderHtml`, and exposes `agentproof.showProof` / `agentproof.refreshProof` commands. Build it with `cd vscode-extension && npm install && npm run build`.
+
 ## Development
 
 ```bash

@@ -38,5 +38,5 @@ VS Code extension (TypeScript) that shells out to the same core module and rende
 - [x] 8. Render one-page proof as static HTML + Markdown + JSON (`agentproof report`), with prompt, tools, files, tests, cost, rollback sections
 - [x] 9. Add local web viewer: `agentproof serve` serves the proof on localhost, no network
 - [x] 10. Write README with quickstart, privacy model, and how to wrap as a VS Code plugin
-- [ ] 11. Create VS Code extension skeleton (package.json, src/extension.ts) that imports the core proof module and renders the one-page proof in a webview sidebar
+- [x] 11. Create VS Code extension skeleton (package.json, src/extension.ts) that imports the core proof module and renders the one-page proof in a webview sidebar
 - [ ] 12. Add end-to-end test: record a fake agent run, verify, report, and assert the one-page proof contains all sections

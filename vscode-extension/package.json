@@ -1,0 +1,43 @@
+{
+  "name": "agentproof-vscode",
+  "displayName": "AgentProof",
+  "description": "Local-first agent proof: one-page evidence for coding-agent runs",
+  "version": "0.1.0",
+  "publisher": "agentproof",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0",
+    "node": ">=18"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onView:agentproof.proof", "onCommand:agentproof.showProof"],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        { "id": "agentproof", "title": "AgentProof", "icon": "media/agentproof.svg" }
+      ]
+    },
+    "views": {
+      "agentproof": [
+        { "id": "agentproof.proof", "name": "Proof" }
+      ]
+    },
+    "commands": [
+      { "command": "agentproof.showProof", "title": "AgentProof: Show Proof" },
+      { "command": "agentproof.refreshProof", "title": "AgentProof: Refresh Proof" }
+    ]
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "agentproof": "file:.."
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
