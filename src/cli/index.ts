@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { CORE_VERSION, initProject } from '../core/index.js';
+import { CORE_VERSION, initProject, recordRun } from '../core/index.js';
 
 const args = process.argv.slice(2);
 const cmd = args[0];
@@ -20,6 +20,29 @@ async function main() {
     }
     console.log(`  config:   ${res.configPath}`);
     console.log(`  manifest: ${res.manifestPath}`);
+  } else if (cmd === 'record') {
+    const rest = args.slice(1);
+    let objective = '', agent = '', command: string[] = [];
+    const sep = rest.indexOf('--');
+    const head = sep >= 0 ? rest.slice(0, sep) : rest;
+    if (sep >= 0) command = rest.slice(sep + 1);
+    for (let i = 0; i < head.length; i++) {
+      if (head[i] === '--objective') objective = head[++i] ?? '';
+      else if (head[i] === '--agent') agent = head[++i] ?? '';
+      else if (head[i] === '--') { command = rest.slice(rest.indexOf('--') + 1); break; }
+    }
+    if (!objective || !agent || !command.length) {
+      console.error('Usage: agentproof record --objective "..." --agent <name> -- <cmd> [args...]');
+      process.exit(1);
+    }
+    const entry = await recordRun({ objective, agent, command });
+    console.log(`Recorded run ${entry.id}`);
+    console.log(`  agent:    ${entry.agent}`);
+    console.log(`  command:  ${entry.command.join(' ')}`);
+    console.log(`  exit:     ${entry.exitCode}`);
+    console.log(`  duration: ${entry.durationMs}ms`);
+    console.log(`  git:      ${entry.gitEnd.isRepo ? `${entry.gitEnd.branch ?? 'detached'} @ ${entry.gitEnd.head?.slice(0,7) ?? '?'}` : 'not a repo'}`);
+    process.exit(entry.exitCode ?? 0);
   } else {
     console.error(`Unknown command: ${cmd}`);
     process.exit(1);
