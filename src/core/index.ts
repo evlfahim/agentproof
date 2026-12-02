@@ -11,3 +11,5 @@ export interface ProofManifest {
 export function createEmptyManifest(): ProofManifest {
   return { version: 1, entries: [] };
 }
+
+export * from './init.js';

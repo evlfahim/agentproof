@@ -1,0 +1,2 @@
+- 2026-12-03 01:29 Step 1 done: Scaffolded AgentProof npm package: TypeScript (NodeNext, strict), vitest, src/core (proof engine, createEmptyManifest) separated from src/cli (bin entry with --version/--help). Build passes, smoke tests pass (2/2), CLI runs.
+- 2026-12-03 01:35 Step 2 done: `agentproof init` implemented — creates .agentproof/ with config.json and empty manifest.json (idempotent, preserves existing files). Core module src/core/init.ts, CLI wired, tests pass (4/4), CLI smoke-tested in /tmp.

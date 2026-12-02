@@ -29,7 +29,7 @@ VS Code extension (TypeScript) that shells out to the same core module and rende
 
 ## Steps
 - [x] 1. Scaffold npm package (TypeScript, vitest, tsc) with src/core (proof engine) and src/cli (bin) separated; add test script and run it
-- [ ] 2. Implement `agentproof init`: create .agentproof/ directory with config and empty manifest
+- [x] 2. Implement `agentproof init`: create .agentproof/ directory with config and empty manifest
 - [ ] 3. Implement `agentproof record --objective "..." --agent codex -- <cmd>`: wrap a command, capture stdout/stderr, exit code, timestamps, and git status/diff at start and end
 - [ ] 4. Implement `agentproof verify --test-result <file>`: ingest test results JSONL, detect secret patterns in added lines, compute affected components from changed files
 - [ ] 5. Add cost/token estimation: parse agent session logs (or env vars) and estimate USD cost per model; store in manifest
