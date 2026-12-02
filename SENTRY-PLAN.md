@@ -43,4 +43,4 @@ VS Code extension (TypeScript) that shells out to the same core module and rende
 - [x] 13. Fix serve port handling so --port 0 binds ephemeral (use `port ?? default`, not `port || default`) and add a friendly EADDRINUSE hint plus serve-specific --help
 - [x] 14. Make verify/report count untracked files (git status --porcelain) so the Files section matches rollback
 - [x] 15. Generate rollback commands for untracked files (e.g. git clean/rm) when no tracked changes exist
-- [ ] 16. Add a test asserting verify/report/rollback agree on changed-file counts including untracked files
+- [x] 16. Add a test asserting verify/report/rollback agree on changed-file counts including untracked files
