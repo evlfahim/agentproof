@@ -34,7 +34,7 @@ VS Code extension (TypeScript) that shells out to the same core module and rende
 - [x] 4. Implement `agentproof verify --test-result <file>`: ingest test results JSONL, detect secret patterns in added lines, compute affected components from changed files
 - [x] 5. Add cost/token estimation: parse agent session logs (or env vars) and estimate USD cost per model; store in manifest
 - [x] 6. Add rollback plan: list changed files, generate `git revert`/`git checkout` commands, write rollback section into proof
-- [ ] 7. Build hash-chained manifest (sha256 of each entry) and integrity check command `agentproof check`
+- [x] 7. Build hash-chained manifest (sha256 of each entry) and integrity check command `agentproof check`
 - [ ] 8. Render one-page proof as static HTML + Markdown + JSON (`agentproof report`), with prompt, tools, files, tests, cost, rollback sections
 - [ ] 9. Add local web viewer: `agentproof serve` serves the proof on localhost, no network
 - [ ] 10. Write README with quickstart, privacy model, and how to wrap as a VS Code plugin

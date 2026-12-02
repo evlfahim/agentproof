@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { CORE_VERSION, initProject, recordRun, verifyRun, estimateCosts, buildRollback } from '../core/index.js';
+import { CORE_VERSION, initProject, recordRun, verifyRun, estimateCosts, buildRollback, checkIntegrity, writeIntegrity } from '../core/index.js';
 
 const args = process.argv.slice(2);
 const cmd = args[0];
@@ -82,6 +82,14 @@ async function main() {
     console.log(`  files:    ${plan.changedFiles.length} tracked, ${plan.untrackedFiles.length} untracked`);
     console.log(`  summary:  ${plan.summary}`);
     for (const c of plan.commands) console.log(`  $ ${c}`);
+  } else if (cmd === 'check') {
+    const r = await writeIntegrity();
+    console.log(`Integrity ${r.ok ? 'OK' : 'FAILED'}`);
+    console.log(`  entries:  ${r.entriesChecked}`);
+    console.log(`  head:     ${r.chainHead?.slice(0, 12) ?? '(none)'}`);
+    console.log(`  manifest: ${r.manifestHash.slice(0, 12)}`);
+    for (const c of r.checks.filter((c) => !c.ok)) console.log(`  FAIL [${c.index}] ${c.id}: ${c.reason}`);
+    process.exit(r.ok ? 0 : 1);
   } else {
     console.error(`Unknown command: ${cmd}`);
     process.exit(1);

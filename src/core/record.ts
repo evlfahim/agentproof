@@ -27,6 +27,7 @@ export interface RunEntry {
   gitStart: GitSnapshot;
   gitEnd: GitSnapshot;
   hash: string;
+  chainHash?: string;
 }
 
 function run(cmd: string, args: string[], cwd: string): Promise<{ stdout: string; stderr: string; code: number | null }> {
@@ -60,7 +61,7 @@ async function gitSnapshot(cwd: string): Promise<GitSnapshot> {
   };
 }
 
-function hashEntry(e: Omit<RunEntry, 'hash'>): string {
+export function hashEntry(e: Omit<RunEntry, 'hash'>): string {
   return createHash('sha256').update(JSON.stringify(e)).digest('hex');
 }
 

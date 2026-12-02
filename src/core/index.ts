@@ -23,3 +23,4 @@ export * from './record.js';
 export * from './verify.js';
 export * from './cost.js';
 export * from './rollback.js';
+export * from './integrity.js';
