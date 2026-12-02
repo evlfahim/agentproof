@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { CORE_VERSION, initProject, recordRun, verifyRun, estimateCosts } from '../core/index.js';
+import { CORE_VERSION, initProject, recordRun, verifyRun, estimateCosts, buildRollback } from '../core/index.js';
 
 const args = process.argv.slice(2);
 const cmd = args[0];
@@ -10,7 +10,7 @@ async function main() {
   } else if (cmd === '--help' || cmd === '-h' || !cmd) {
     console.log('agentproof — local-first agent proof CLI');
     console.log('Usage: agentproof <command> [options]');
-    console.log('Commands: init, record, verify, cost, check, report, serve');
+    console.log('Commands: init, record, verify, cost, rollback, check, report, serve');
   } else if (cmd === 'init') {
     const res = await initProject();
     if (res.alreadyExisted) {
@@ -74,6 +74,14 @@ async function main() {
     console.log(`  model:    ${est.model}`);
     console.log(`  tokens:   ${est.inputTokens} in / ${est.outputTokens} out (${est.totalTokens} total)`);
     console.log(`  cost:     $${est.totalCostUsd.toFixed(6)} (in $${est.inputCostUsd.toFixed(6)} + out $${est.outputCostUsd.toFixed(6)})`);
+  } else if (cmd === 'rollback') {
+    const plan = await buildRollback();
+    console.log(`Rollback plan ${plan.id}`);
+    console.log(`  repo:     ${plan.isRepo ? 'yes' : 'no'}`);
+    console.log(`  branch:   ${plan.branch ?? '(none)'}`);
+    console.log(`  files:    ${plan.changedFiles.length} tracked, ${plan.untrackedFiles.length} untracked`);
+    console.log(`  summary:  ${plan.summary}`);
+    for (const c of plan.commands) console.log(`  $ ${c}`);
   } else {
     console.error(`Unknown command: ${cmd}`);
     process.exit(1);

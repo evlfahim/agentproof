@@ -2,6 +2,7 @@ export const CORE_VERSION = '0.1.0';
 
 import type { RunEntry } from './record.js';
 import type { CostEstimate } from './cost.js';
+import type { RollbackPlan } from './rollback.js';
 
 export interface ProofManifest {
   version: number;
@@ -10,6 +11,7 @@ export interface ProofManifest {
   createdAt?: string;
   entries: RunEntry[];
   cost?: CostEstimate;
+  rollback?: RollbackPlan;
 }
 
 export function createEmptyManifest(): ProofManifest {
@@ -20,3 +22,4 @@ export * from './init.js';
 export * from './record.js';
 export * from './verify.js';
 export * from './cost.js';
+export * from './rollback.js';
