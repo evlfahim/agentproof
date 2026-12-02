@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { CORE_VERSION, initProject, recordRun, verifyRun, estimateCosts, buildRollback, checkIntegrity, writeIntegrity, writeReport } from '../core/index.js';
+import { CORE_VERSION, initProject, recordRun, verifyRun, estimateCosts, buildRollback, checkIntegrity, writeIntegrity, writeReport, startServer } from '../core/index.js';
 
 const args = process.argv.slice(2);
 const cmd = args[0];
@@ -90,6 +90,22 @@ async function main() {
     console.log(`  manifest: ${r.manifestHash.slice(0, 12)}`);
     for (const c of r.checks.filter((c) => !c.ok)) console.log(`  FAIL [${c.index}] ${c.id}: ${c.reason}`);
     process.exit(r.ok ? 0 : 1);
+  } else if (cmd === 'serve') {
+    const rest = args.slice(1);
+    let port = 0;
+    for (let i = 0; i < rest.length; i++) {
+      if (rest[i] === '--port') port = Number(rest[++i]) || 0;
+      else if (rest[i].startsWith('--port=')) port = Number(rest[i].slice('--port='.length)) || 0;
+    }
+    const handle = await startServer({ port: port || undefined });
+    console.log(`AgentProof serving on ${handle.url}`);
+    console.log(`  html: ${handle.url}`);
+    console.log(`  md:   ${handle.url}report.md`);
+    console.log(`  json: ${handle.url}report.json`);
+    console.log('Press Ctrl+C to stop.');
+    process.on('SIGINT', async () => { await handle.close(); process.exit(0); });
+    process.on('SIGTERM', async () => { await handle.close(); process.exit(0); });
+    await new Promise(() => {});
   } else if (cmd === 'report') {
     const res = await writeReport();
     console.log(`Report written`);

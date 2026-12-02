@@ -25,3 +25,4 @@ export * from './cost.js';
 export * from './rollback.js';
 export * from './integrity.js';
 export * from './report.js';
+export * from './serve.js';
