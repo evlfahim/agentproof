@@ -95,7 +95,11 @@ export function renderMarkdown(r: ProofReport): string {
   lines.push('');
   lines.push('## Files');
   lines.push('');
-  const files = r.verification?.changedFiles ?? r.rollback?.changedFiles ?? [];
+  const files = [...new Set([
+    ...(r.verification?.changedFiles ?? []),
+    ...(r.rollback?.changedFiles ?? []),
+    ...(r.rollback?.untrackedFiles ?? []),
+  ])];
   if (files.length) {
     for (const f of files) lines.push(`- \`${f}\``);
   } else {
@@ -160,7 +164,11 @@ export function renderMarkdown(r: ProofReport): string {
 
 export function renderHtml(r: ProofReport): string {
   const e = latestEntry(r);
-  const files = r.verification?.changedFiles ?? r.rollback?.changedFiles ?? [];
+  const files = [...new Set([
+    ...(r.verification?.changedFiles ?? []),
+    ...(r.rollback?.changedFiles ?? []),
+    ...(r.rollback?.untrackedFiles ?? []),
+  ])];
   const status = r.integrity?.ok ? 'ok' : r.integrity ? 'fail' : 'unknown';
   const statusLabel = status === 'ok' ? 'INTEGRITY OK' : status === 'fail' ? 'INTEGRITY FAILED' : 'INTEGRITY UNKNOWN';
   const testStatus = r.verification?.status ?? 'unknown';

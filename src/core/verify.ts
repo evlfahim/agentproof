@@ -107,13 +107,16 @@ export function componentsForFiles(files: string[]): string[] {
 async function changedFiles(cwd: string): Promise<{ files: string[]; addedLines: string[] }> {
   const inside = await run('git', ['rev-parse', '--is-inside-work-tree'], cwd);
   if (inside.code !== 0 || inside.stdout.trim() !== 'true') return { files: [], addedLines: [] };
-  const [nameOut, diffOut] = await Promise.all([
-    run('git', ['diff', '--name-only', 'HEAD'], cwd),
+  const [statusOut, diffOut] = await Promise.all([
+    run('git', ['status', '--porcelain'], cwd),
     run('git', ['diff', 'HEAD'], cwd),
   ]);
-  const files = nameOut.stdout.split('\n').map((s) => s.trim()).filter(Boolean);
+  const files = statusOut.stdout.split('\n')
+    .filter((l) => l.trim())
+    .map((l) => l.slice(3).trim())
+    .filter(Boolean);
   const addedLines = diffOut.stdout.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).map((l) => l.slice(1));
-  return { files, addedLines };
+  return { files: [...new Set(files)], addedLines };
 }
 
 export interface VerifyOptions {
