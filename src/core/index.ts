@@ -16,3 +16,4 @@ export function createEmptyManifest(): ProofManifest {
 
 export * from './init.js';
 export * from './record.js';
+export * from './verify.js';

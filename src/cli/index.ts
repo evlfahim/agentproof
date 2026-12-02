@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { CORE_VERSION, initProject, recordRun } from '../core/index.js';
+import { CORE_VERSION, initProject, recordRun, verifyRun } from '../core/index.js';
 
 const args = process.argv.slice(2);
 const cmd = args[0];
@@ -43,6 +43,24 @@ async function main() {
     console.log(`  duration: ${entry.durationMs}ms`);
     console.log(`  git:      ${entry.gitEnd.isRepo ? `${entry.gitEnd.branch ?? 'detached'} @ ${entry.gitEnd.head?.slice(0,7) ?? '?'}` : 'not a repo'}`);
     process.exit(entry.exitCode ?? 0);
+  } else if (cmd === 'verify') {
+    const rest = args.slice(1);
+    let testResultFile = '';
+    for (let i = 0; i < rest.length; i++) {
+      if (rest[i] === '--test-result') testResultFile = rest[++i] ?? '';
+    }
+    if (!testResultFile) {
+      console.error('Usage: agentproof verify --test-result <file>');
+      process.exit(1);
+    }
+    const v = await verifyRun({ testResultFile });
+    console.log(`Verification ${v.id}`);
+    console.log(`  tests:    ${v.passed}/${v.total} passed (${v.failed} failed, ${v.skipped} skipped, ${v.unknown} unknown)`);
+    console.log(`  status:   ${v.status}`);
+    console.log(`  secrets:  ${v.secrets.length} finding(s)`);
+    console.log(`  files:    ${v.changedFiles.length} changed`);
+    console.log(`  components: ${v.components.join(', ') || '(none)'}`);
+    process.exit(v.status === 'pass' ? 0 : 1);
   } else {
     console.error(`Unknown command: ${cmd}`);
     process.exit(1);
