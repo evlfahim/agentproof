@@ -28,7 +28,7 @@ TypeScript/Node CLI (zero-dependency core) + local static HTML/web viewer; core 
 VS Code extension (TypeScript) that shells out to the same core module and renders the one-page proof in a webview sidebar; core stays UI-free so the CLI, web viewer and plugin share one engine
 
 ## Steps
-- [ ] 1. Scaffold npm package (TypeScript, vitest, tsc) with src/core (proof engine) and src/cli (bin) separated; add test script and run it
+- [x] 1. Scaffold npm package (TypeScript, vitest, tsc) with src/core (proof engine) and src/cli (bin) separated; add test script and run it
 - [ ] 2. Implement `agentproof init`: create .agentproof/ directory with config and empty manifest
 - [ ] 3. Implement `agentproof record --objective "..." --agent codex -- <cmd>`: wrap a command, capture stdout/stderr, exit code, timestamps, and git status/diff at start and end
 - [ ] 4. Implement `agentproof verify --test-result <file>`: ingest test results JSONL, detect secret patterns in added lines, compute affected components from changed files
