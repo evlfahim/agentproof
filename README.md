@@ -1,15 +1,35 @@
 # AgentProof
 
-Local-first CLI and one-page web proof that turns any coding-agent run into an auditable, integrity-checked evidence page — prompt, tools, files, tests, cost and rollback — instead of a chat log you can't verify.
+**Turn any coding-agent run into an auditable, integrity-checked one-page proof — prompt, tools, files, tests, cost and rollback — instead of a chat log you can't verify.**
 
-## Why it is better than a chat log
+![Desktop proof](docs/screenshots/desktop.png)
 
-- **Verifiable**: every run is hash-chained (sha256) and checked with `agentproof check` — tampering with the manifest is detected.
-- **Structured**: objective, agent, timestamps, git association, tool calls, file changes, test results, cost and rollback plan in one page.
-- **Local-only**: everything lives in `.agentproof/` in your repo. No telemetry, no network calls.
-- **Rollback-ready**: changed files, `git checkout` / `git revert` commands and a one-click undo path.
+![Mobile proof](docs/screenshots/mobile.png)
 
-## Quickstart
+## Why AgentProof is better
+
+| | Chat log | ralabarta/agentproof | Zardron/agentproof | PawanPatil19/agentproof | AdelElo13/agentproofs | **AgentProof** |
+| --- | --- | --- | --- | --- | --- | --- |
+| Prompt-first one-page view | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| Tool-call & file-change timeline | ✗ | partial | ✗ | ✗ | ✗ | ✓ |
+| Test/check ingestion (pass/fail, duration) | ✗ | ✗ | ✓ | ✗ | ✗ | ✓ |
+| Token/cost estimate | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| Rollback plan (files + git commands) | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| Hash-chained integrity check | ✗ | partial | ✗ | receipts only | ✓ | ✓ |
+| Local-only, no telemetry | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+## Features
+
+- **One-page proof**: objective/prompt, agent, timestamps, git association
+- **Timeline**: tool calls and file changes with diffs and blast radius
+- **Test ingestion**: pass/fail and duration from JSONL results
+- **Cost estimation**: token/USD estimate from agent session logs or env vars
+- **Rollback plan**: changed files, `git revert` / `git checkout` / `git clean` commands, one-click undo
+- **Integrity**: sha256 hash-chained manifest; `agentproof check` fails closed on tampering
+- **Exports**: Markdown / HTML / JSON, local-only, no telemetry
+- **VS Code plugin**: sidebar proof panel + inline hover on changed files
+
+## Install and run
 
 Requires Node.js >= 18.
 
@@ -52,10 +72,18 @@ The proof is written to `.agentproof/report.html` (also `.md` and `.json`). `age
 | `agentproof record --objective "..." --agent <name> -- <cmd> [args...]` | Wrap a command; captures stdout/stderr, exit code, timestamps, git status/diff at start and end |
 | `agentproof verify --test-result <file>` | Ingest test-result JSONL; detect secret patterns in added lines; compute affected components |
 | `agentproof cost [--session-log <file>] [--model <name>]` | Estimate USD cost from session log or env vars |
-| `agentproof rollback` | List changed files and generate `git checkout` / `git revert` commands |
+| `agentproof rollback` | List changed files and generate `git checkout` / `git revert` / `git clean` commands |
 | `agentproof check` | Recompute the hash chain; exit 0 if intact, 1 if tampered |
 | `agentproof report` | Render the one-page proof as HTML, Markdown and JSON |
 | `agentproof serve [--port N]` | Serve the proof on 127.0.0.1 (default port 4173) |
+
+## Tests
+
+```bash
+npm test        # vitest
+npm run build   # tsc
+npm run typecheck
+```
 
 ## Privacy model
 
@@ -75,15 +103,6 @@ The core logic is UI-free (`src/core/`), so the same engine powers the CLI, the 
 See `src/core/index.ts` for the exported API (`initProject`, `recordRun`, `verifyRun`, `estimateCosts`, `buildRollback`, `checkIntegrity`, `writeReport`, `startServer`).
 
 A skeleton extension lives in `vscode-extension/` (package.json, `src/extension.ts`, `media/agentproof.svg`). It registers an `agentproof.proof` webview view in the Activity Bar, renders the one-page proof via the core's `buildProof` + `renderHtml`, and exposes `agentproof.showProof` / `agentproof.refreshProof` commands. Build it with `cd vscode-extension && npm install && npm run build`.
-
-## Development
-
-```bash
-npm install
-npm test        # vitest
-npm run build   # tsc
-npm run typecheck
-```
 
 ## License
 
