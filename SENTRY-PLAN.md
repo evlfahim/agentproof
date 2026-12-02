@@ -40,3 +40,7 @@ VS Code extension (TypeScript) that shells out to the same core module and rende
 - [x] 10. Write README with quickstart, privacy model, and how to wrap as a VS Code plugin
 - [x] 11. Create VS Code extension skeleton (package.json, src/extension.ts) that imports the core proof module and renders the one-page proof in a webview sidebar
 - [x] 12. Add end-to-end test: record a fake agent run, verify, report, and assert the one-page proof contains all sections
+- [ ] 13. Fix serve port handling so --port 0 binds ephemeral (use `port ?? default`, not `port || default`) and add a friendly EADDRINUSE hint plus serve-specific --help
+- [ ] 14. Make verify/report count untracked files (git status --porcelain) so the Files section matches rollback
+- [ ] 15. Generate rollback commands for untracked files (e.g. git clean/rm) when no tracked changes exist
+- [ ] 16. Add a test asserting verify/report/rollback agree on changed-file counts including untracked files
